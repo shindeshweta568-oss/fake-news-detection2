@@ -1,13 +1,8 @@
-import joblib
 from flask import Flask, render_template, request, jsonify
 from flask_cors import CORS
 
 app = Flask(__name__)
 CORS(app)
-
-# Load your trained model and vectorizer
-model = joblib.load('fake_news_model.pkl')
-vectorizer = joblib.load('tfidf_vectorizer.pkl')
 
 @app.route('/')
 def home():
@@ -16,19 +11,18 @@ def home():
 @app.route('/predict', methods=['POST'])
 def predict():
     data = request.get_json()
-    text = data['text']
+    text = data['text'].lower()
 
-    # Convert text to TF-IDF features
-    transformed_text = vectorizer.transform([text])
+    # Simple demo logic
+    fake_words = [
+        'fake', 'rumour', 'hoax', 'alien',
+        'click here', 'lottery', 'miracle', 'shocking'
+    ]
 
-    # Predict
-    prediction = model.predict(transformed_text)[0]
-
-    # Convert numeric output to label
-    if prediction == 1:
-        result = 'REAL'
+    if any(word in text for word in fake_words):
+        result = 'FAKE NEWS ❌'
     else:
-        result = 'FAKE'
+        result = 'REAL NEWS ✅'
 
     return jsonify({'prediction': result})
 
