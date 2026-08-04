@@ -1,30 +1,32 @@
-from flask import Flask, render_template, request, jsonify
-from flask_cors import CORS
+async function checkNews() {
+    const news = document.getElementById("newsInput").value.trim();
+    const resultDiv = document.getElementById("result");
 
-app = Flask(__name__)
-CORS(app)
+    // Clear previous result
+    resultDiv.innerHTML = "Checking...";
 
-@app.route('/')
-def home():
-    return render_template('index.html')
+    if (news === "") {
+        resultDiv.innerHTML = "Please enter some news text";
+        return;
+    }
 
-@app.route('/predict', methods=['POST'])
-def predict():
-    data = request.get_json()
-    text = data['text'].lower()
+    try {
+        const response = await fetch("/predict", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ text: news })
+        });
 
-    # Simple demo logic
-    fake_words = [
-        'fake', 'rumour', 'hoax', 'alien',
-        'click here', 'lottery', 'miracle', 'shocking'
-    ]
+        const data = await response.json();
 
-    if any(word in text for word in fake_words):
-        result = 'FAKE NEWS ❌'
-    else:
-        result = 'REAL NEWS ✅'
+        resultDiv.innerHTML = "Prediction: " + data.prediction;
 
-    return jsonify({'prediction': result})
+        // Clear the textarea after prediction
+        document.getElementById("newsInput").value = "";
 
-if __name__ == '__main__':
-    app.run(debug=True)
+    } catch (error) {
+        resultDiv.innerHTML = "Error connecting to server";
+    }
+}
