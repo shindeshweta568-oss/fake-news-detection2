@@ -1,32 +1,24 @@
-async function checkNews() {
-    const news = document.getElementById("newsInput").value.trim();
-    const resultDiv = document.getElementById("result");
+from flask import Flask, render_template, request, jsonify
 
-    // Clear previous result
-    resultDiv.innerHTML = "Checking...";
+app = Flask(__name__)
 
-    if (news === "") {
-        resultDiv.innerHTML = "Please enter some news text";
-        return;
-    }
+@app.route('/')
+def home():
+    return render_template('index.html')
 
-    try {
-        const response = await fetch("/predict", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({ text: news })
-        });
+@app.route('/predict', methods=['POST'])
+def predict():
+    data = request.get_json()
+    text = data.get('text', '').lower()
 
-        const data = await response.json();
+    fake_words = ['fake', 'alien', 'lottery', 'miracle', 'shocking', 'rumour']
 
-        resultDiv.innerHTML = "Prediction: " + data.prediction;
+    if any(word in text for word in fake_words):
+        result = 'FAKE NEWS ❌'
+    else:
+        result = 'REAL NEWS ✅'
 
-        // Clear the textarea after prediction
-        document.getElementById("newsInput").value = "";
+    return jsonify({'prediction': result})
 
-    } catch (error) {
-        resultDiv.innerHTML = "Error connecting to server";
-    }
-}
+if __name__ == '__main__':
+    app.run(debug=True)
