@@ -1,1 +1,6 @@
-gradio\nscikit-learn\njoblib
+flask
+flask-cors
+gunicorn
+gradio
+scikit-learn
+joblib
